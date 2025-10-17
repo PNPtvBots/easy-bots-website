@@ -14,12 +14,10 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Smartphone, ShoppingCart, Loader2 } from 'lucide-react';
+import { Smartphone, ShoppingCart } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import Script from 'next/script';
 
 interface ProductCardProps {
   product: Product;
@@ -41,6 +39,7 @@ const translations = {
     loginPrompt: 'Please log in to purchase.',
     purchaseError: 'Could not create payment link. Please try again.',
     loadingPayment: 'Loading Payment...',
+    paymentSystemNotReady: 'Payment system not ready. Please try again in a moment.',
   },
   es: {
     buy: 'Comprar',
@@ -48,6 +47,7 @@ const translations = {
     loginPrompt: 'Por favor, inicia sesión para comprar.',
     purchaseError: 'No se pudo crear el enlace de pago. Por favor, inténtalo de nuevo.',
     loadingPayment: 'Cargando Pago...',
+    paymentSystemNotReady: 'El sistema de pago no está listo. Por favor, inténtalo de nuevo en un momento.',
   },
 };
 
@@ -56,7 +56,6 @@ export function ProductCard({ product, lang }: ProductCardProps) {
   const { user } = useUser();
   const { toast } = useToast();
   const router = useRouter();
-  const [isEpaycoReady, setIsEpaycoReady] = useState(false);
 
   const handleBuyClick = (currency: 'USD' | 'COP') => {
     if (!user) {
@@ -68,10 +67,9 @@ export function ProductCard({ product, lang }: ProductCardProps) {
       return;
     }
     
-    if (!isEpaycoReady || typeof (window as any).ePayco?.checkout?.create !== 'function') {
+    if (typeof (window as any).ePayco?.checkout?.create !== 'function') {
       toast({
-        title: 'Payment system not ready',
-        description: 'Please wait a moment and try again.',
+        title: t.paymentSystemNotReady,
         variant: 'destructive',
       });
       return;
@@ -118,63 +116,54 @@ export function ProductCard({ product, lang }: ProductCardProps) {
   };
 
   return (
-    <>
-      <Script
-        src="https://checkout.epayco.co/checkout.js"
-        strategy="lazyOnload"
-        onLoad={() => {
-          setIsEpaycoReady(true);
-        }}
-      />
-      <Card className="flex flex-col overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
-        <CardHeader className="p-0">
-          <div className="aspect-[3/2] relative w-full">
-            <Image
-              src={product.image.src}
-              alt={product.name}
-              fill
-              className="object-cover"
-              data-ai-hint={product.image.hint}
-              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            />
+    <Card className="flex flex-col overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
+      <CardHeader className="p-0">
+        <div className="aspect-[3/2] relative w-full">
+          <Image
+            src={product.image.src}
+            alt={product.name}
+            fill
+            className="object-cover"
+            data-ai-hint={product.image.hint}
+            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          />
+        </div>
+        <div className="p-6">
+          <CardTitle className="font-headline text-xl">{lang === 'es' ? product.name_es : product.name}</CardTitle>
+          <CardDescription className="mt-2 min-h-[40px]">{lang === 'es' ? product.description_es : product.description}</CardDescription>
+        </div>
+      </CardHeader>
+      <CardContent className="p-6 flex-grow">
+        <div className="flex justify-around items-center text-center">
+          <div>
+            <p className="text-sm text-muted-foreground">USD</p>
+            <p className="text-2xl font-bold">{formatCurrency(product.prices.usd, 'USD')}</p>
           </div>
-          <div className="p-6">
-            <CardTitle className="font-headline text-xl">{lang === 'es' ? product.name_es : product.name}</CardTitle>
-            <CardDescription className="mt-2 min-h-[40px]">{lang === 'es' ? product.description_es : product.description}</CardDescription>
+          <Separator orientation="vertical" className="h-10" />
+          <div>
+            <p className="text-sm text-muted-foreground">COP</p>
+            <p className="text-2xl font-bold">{formatCurrency(product.prices.cop, 'COP')}</p>
           </div>
-        </CardHeader>
-        <CardContent className="p-6 flex-grow">
-          <div className="flex justify-around items-center text-center">
-            <div>
-              <p className="text-sm text-muted-foreground">USD</p>
-              <p className="text-2xl font-bold">{formatCurrency(product.prices.usd, 'USD')}</p>
-            </div>
-            <Separator orientation="vertical" className="h-10" />
-            <div>
-              <p className="text-sm text-muted-foreground">COP</p>
-              <p className="text-2xl font-bold">{formatCurrency(product.prices.cop, 'COP')}</p>
-            </div>
-          </div>
-        </CardContent>
-        <CardFooter className="p-4 bg-muted/30 flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-2 w-full">
-            <Button onClick={() => handleBuyClick('USD')} className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!isEpaycoReady}>
-                {!isEpaycoReady ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShoppingCart className="mr-2 h-4 w-4" />}
-                {!isEpaycoReady ? t.loadingPayment : `${t.buy} (USD)`}
-            </Button>
-            <Button onClick={() => handleBuyClick('COP')} className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!isEpaycoReady}>
-                {!isEpaycoReady ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShoppingCart className="mr-2 h-4 w-4" />}
-                {!isEpaycoReady ? t.loadingPayment : `${t.buy} (COP)`}
-            </Button>
-          </div>
-          <Button asChild variant="outline" className="w-full">
-            <Link href="https://play.google.com/store/apps" target="_blank">
-              <Smartphone className="mr-2 h-4 w-4" />
-              {t.buyOnApp}
-            </Link>
+        </div>
+      </CardContent>
+      <CardFooter className="p-4 bg-muted/30 flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-2 w-full">
+          <Button onClick={() => handleBuyClick('USD')} className="bg-accent text-accent-foreground hover:bg-accent/90">
+              <ShoppingCart className="mr-2 h-4 w-4" />
+              {`${t.buy} (USD)`}
           </Button>
-        </CardFooter>
-      </Card>
-    </>
+          <Button onClick={() => handleBuyClick('COP')} className="bg-accent text-accent-foreground hover:bg-accent/90">
+              <ShoppingCart className="mr-2 h-4 w-4" />
+              {`${t.buy} (COP)`}
+          </Button>
+        </div>
+        <Button asChild variant="outline" className="w-full">
+          <Link href="https://play.google.com/store/apps" target="_blank">
+            <Smartphone className="mr-2 h-4 w-4" />
+            {t.buyOnApp}
+          </Link>
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }
