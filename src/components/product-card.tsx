@@ -108,7 +108,7 @@ export function ProductCard({ product, lang }: ProductCardProps) {
       type_doc_billing: 'CC',
       mobilephone_billing: user.phoneNumber || '3000000000',
       number_doc_billing: '123456789',
-      email_billing: user.email,
+      email_billing: user.email || 'no-reply@easybots.com',
 
       //Extra fields
       extra1: orderId,
@@ -116,19 +116,6 @@ export function ProductCard({ product, lang }: ProductCardProps) {
       extra3: product.id,
     });
   };
-
-  const getAppLink = () => {
-    const params = new URLSearchParams({
-      'item_id': product.id,
-    });
-     if (user) {
-      params.append('payment_method[metadata][userId]', user.uid);
-      if (user.email) params.append('customer[email]', user.email);
-      if (user.displayName) params.append('customer[name]', user.displayName);
-      if(user.phoneNumber) params.append('customer[phone_number]', user.phoneNumber);
-    }
-    return `bold://checkout/?${params.toString()}`;
-  }
 
   return (
     <>
@@ -181,7 +168,7 @@ export function ProductCard({ product, lang }: ProductCardProps) {
             </Button>
           </div>
           <Button asChild variant="outline" className="w-full">
-            <Link href={getAppLink()} target="_blank">
+            <Link href="https://play.google.com/store/apps" target="_blank">
               <Smartphone className="mr-2 h-4 w-4" />
               {t.buyOnApp}
             </Link>
