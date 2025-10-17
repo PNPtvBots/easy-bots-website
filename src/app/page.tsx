@@ -103,12 +103,12 @@ function HomeContent() {
         <p className="mt-1">
           {t.payments}{' '}
           <a
-            href="https://bold.co"
+            href="https://epayco.co"
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-foreground hover:text-primary transition-colors"
           >
-            Bold.co
+            Epayco
           </a>
         </p>
       </footer>
