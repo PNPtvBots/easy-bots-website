@@ -59,13 +59,13 @@ export function ProductCard({ product, lang }: ProductCardProps) {
 
   useEffect(() => {
     // Epayco's script is loaded in the root layout.
-    // This effect checks for the presence of the ePayco object on the window.
+    // This effect checks for the presence and readiness of the ePayco checkout function on the window.
     // It will check periodically until it is found.
-    if ((window as any).ePayco) {
+    if (typeof (window as any).ePayco?.checkout?.create === 'function') {
       setIsEpaycoReady(true);
     } else {
       const interval = setInterval(() => {
-        if ((window as any).ePayco) {
+        if (typeof (window as any).ePayco?.checkout?.create === 'function') {
           setIsEpaycoReady(true);
           clearInterval(interval);
         }
@@ -84,7 +84,7 @@ export function ProductCard({ product, lang }: ProductCardProps) {
       return;
     }
     
-    if (!isEpaycoReady || !(window as any).ePayco) {
+    if (!isEpaycoReady || typeof (window as any).ePayco?.checkout?.create !== 'function') {
       toast({
         title: 'Payment system not ready',
         description: 'Please wait a moment and try again.',
