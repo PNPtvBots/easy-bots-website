@@ -57,6 +57,7 @@ export function ProductCard({ product, lang }: ProductCardProps) {
   const { toast } = useToast();
   const router = useRouter();
   const [isEpaycoReady, setIsEpaycoReady] = useState(false);
+  const [scriptError, setScriptError] = useState(false);
 
   const handleBuyClick = (currency: 'USD' | 'COP') => {
     if (!user) {
@@ -132,11 +133,19 @@ export function ProductCard({ product, lang }: ProductCardProps) {
 
   return (
     <>
-      <Script 
-        src="https://checkout.epayco.co/checkout.js" 
+      <Script
+        src="https://checkout.epayco.co/checkout.js"
         strategy="beforeInteractive"
         onLoad={() => {
           setIsEpaycoReady(true);
+        }}
+        onError={() => {
+          setScriptError(true);
+          toast({
+            title: 'Payment System Error',
+            description: 'Failed to load payment system. Please refresh the page.',
+            variant: 'destructive',
+          });
         }}
       />
       <Card className="flex flex-col overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
@@ -171,12 +180,12 @@ export function ProductCard({ product, lang }: ProductCardProps) {
         </CardContent>
         <CardFooter className="p-4 bg-muted/30 flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-2 w-full">
-            <Button onClick={() => handleBuyClick('USD')} style={{ backgroundColor: 'hsl(var(--accent))', color: 'hsl(var(--accent-foreground))' }} className="hover:opacity-90" disabled={!isEpaycoReady}>
-                {!isEpaycoReady ? <Loader2 className="animate-spin" /> : <ShoppingCart />}
+            <Button onClick={() => handleBuyClick('USD')} className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!isEpaycoReady}>
+                {!isEpaycoReady ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
                 {!isEpaycoReady ? t.loadingPayment : `${t.buy} (USD)`}
             </Button>
-            <Button onClick={() => handleBuyClick('COP')} style={{ backgroundColor: 'hsl(var(--accent))', color: 'hsl(var(--accent-foreground))' }} className="hover:opacity-90" disabled={!isEpaycoReady}>
-                {!isEpaycoReady ? <Loader2 className="animate-spin" /> : <ShoppingCart />}
+            <Button onClick={() => handleBuyClick('COP')} className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!isEpaycoReady}>
+                {!isEpaycoReady ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
                 {!isEpaycoReady ? t.loadingPayment : `${t.buy} (COP)`}
             </Button>
           </div>

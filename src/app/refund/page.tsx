@@ -1,6 +1,7 @@
 
 'use client';
 import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { LegalPageLayout, translations } from '@/components/legal-page-layout';
 
 const content = {
@@ -33,7 +34,7 @@ const content = {
 };
 
 
-export default function RefundPage() {
+function RefundContent() {
   const searchParams = useSearchParams();
   const lang = searchParams.get('lang') === 'es' ? 'es' : 'en';
   const t = content[lang];
@@ -43,5 +44,13 @@ export default function RefundPage() {
     <LegalPageLayout title={t.title} homeHref={`/?lang=${lang}`} t={commonT}>
       <div className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: t.content }} />
     </LegalPageLayout>
+  );
+}
+
+export default function RefundPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+      <RefundContent />
+    </Suspense>
   );
 }

@@ -8,6 +8,7 @@
     pkgs.nodejs_20
     pkgs.zulu
     pkgs.imagemagick_light
+    pkgs.railway
   ];
   # Sets environment variables in the workspace
   env = {};

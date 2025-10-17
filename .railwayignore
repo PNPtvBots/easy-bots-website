@@ -1,0 +1,15 @@
+# Railway ignore file - excludes files from deployment
+.git
+.vscode
+.idx
+.claude
+node_modules
+.next
+.env.local
+.env*.local
+*.log
+.genkit
+coverage
+.DS_Store
+docs
+README.md

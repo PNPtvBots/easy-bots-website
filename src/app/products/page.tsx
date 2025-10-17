@@ -1,6 +1,7 @@
 
 'use client';
 import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { Home } from 'lucide-react';
 import { products, Product } from '@/lib/products';
@@ -50,7 +51,7 @@ const formatCurrency = (amount: number, currency: 'USD' | 'COP') => {
   }).format(amount);
 };
 
-export default function ProductsPage() {
+function ProductsContent() {
   const searchParams = useSearchParams();
   const lang = searchParams.get('lang') === 'es' ? 'es' : 'en';
   const t = translations[lang];
@@ -94,5 +95,13 @@ export default function ProductsPage() {
             </CardContent>
         </Card>
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+      <ProductsContent />
+    </Suspense>
   );
 }

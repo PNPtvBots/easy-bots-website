@@ -13,8 +13,9 @@ let adminDb: Firestore | undefined;
 
 async function initializeAdminApp() {
   if (!adminApp) {
-    if (getApps().some(app => app.name === 'firebase-admin-app')) {
-      adminApp = getApps().find(app => app.name === 'firebase-admin-app');
+    const existingApp = getApps().find(app => app.name === 'firebase-admin-app');
+    if (existingApp) {
+      adminApp = existingApp;
     } else {
       adminApp = initializeApp({
         credential: cert(serviceAccount),
@@ -22,7 +23,7 @@ async function initializeAdminApp() {
     }
     adminDb = getFirestore(adminApp);
   }
-  return { app: adminApp, db: adminDb };
+  return { app: adminApp!, db: adminDb! };
 }
 
 export { initializeAdminApp };

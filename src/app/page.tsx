@@ -8,6 +8,7 @@ import { useUser } from '@/firebase';
 import { getAuth, signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 
 const translations = {
   en: {
@@ -36,7 +37,7 @@ const translations = {
   },
 };
 
-export default function Home() {
+function HomeContent() {
   const searchParams = useSearchParams();
   const lang = searchParams.get('lang') === 'es' ? 'es' : 'en';
   const t = translations[lang];
@@ -112,5 +113,13 @@ export default function Home() {
         </p>
       </footer>
     </>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+      <HomeContent />
+    </Suspense>
   );
 }

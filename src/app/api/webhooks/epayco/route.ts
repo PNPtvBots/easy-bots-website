@@ -12,7 +12,6 @@ const p_cust_id_cliente = process.env.EPAYCO_P_CUST_ID;
 
 export async function POST(request: NextRequest) {
   if (!pKey || !publicKey || !p_cust_id_cliente) {
-    console.error('Epayco public, private, or customer ID keys are not set.');
     return new NextResponse('Internal Server Error: Webhook secret not configured.', { status: 500 });
   }
   
@@ -34,7 +33,6 @@ export async function POST(request: NextRequest) {
   const expectedSignature = createHmac('sha256', pKey).update(signatureString).digest('hex');
 
   if (signature !== expectedSignature) {
-    console.error('Invalid Epayco signature.', { received: signature, expected: expectedSignature });
     return new NextResponse('Unauthorized: Invalid signature.', { status: 401 });
   }
   
@@ -44,7 +42,6 @@ export async function POST(request: NextRequest) {
     const productId = data.get('x_extra3');
 
     if (!orderId || !userId || !productId) {
-        console.error('Missing extra fields from Epayco webhook.');
         return new NextResponse('Bad Request: Missing required transaction data.', { status: 400 });
     }
 
@@ -53,9 +50,9 @@ export async function POST(request: NextRequest) {
       productId: productId,
       userId: userId,
       amount: parseFloat(data.get('x_amount') || '0'),
-      currency: data.get('x_currency_code'),
+      currency: data.get('x_currency_code') || 'USD',
       status: x_cod_transaction_state === '1' ? 'PAID' : (x_cod_transaction_state === '3' ? 'PENDING' : 'FAILED'),
-      reference: data.get('x_ref_payco'),
+      reference: data.get('x_ref_payco') || '',
       customerName: data.get('x_customer_name') || 'N/A',
       customerEmail: data.get('x_customer_email') || 'N/A',
       customerPhone: data.get('x_customer_phone') || 'N/A',
@@ -69,16 +66,14 @@ export async function POST(request: NextRequest) {
             customerPhone: transactionData.customerPhone || 'N/A',
         };
         await paymentNotification(notificationInput);
-        console.log(`AI notification flow triggered for order ${orderId}`);
 
     } else { // Handle other statuses (declined, pending, etc.)
         await updateTransactionStatus(transactionData.orderId, transactionData.status, transactionData.userId);
     }
-    
+
     return new NextResponse('OK', { status: 200 });
 
   } catch (error) {
-    console.error('Error processing Epayco webhook:', error);
     if (error instanceof Error) {
         return new NextResponse(`Internal Server Error: ${error.message}`, { status: 500 });
     }
